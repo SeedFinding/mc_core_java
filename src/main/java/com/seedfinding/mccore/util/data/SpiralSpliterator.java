@@ -58,22 +58,31 @@ public class SpiralSpliterator<T extends Vec3i> extends Spliterators.AbstractSpl
 			return false;
 		}
 		T returnValue = this.builder.build(this.x, 0, this.z);
-		if (this.j < (this.n >> 1)) {
-			switch (i & 3) {
-				case 0: this.z += this.step; break;
-				case 1: this.x += this.step; break;
-				case 2: this.z -= this.step; break;
-				case 3: this.x -= this.step; break;
+
+		for (;;) {
+			if (this.j < (this.n >> 1)) {
+				switch (i & 3) {
+					case 0: this.z += this.step; break;
+					case 1: this.x += this.step; break;
+					case 2: this.z -= this.step; break;
+					case 3: this.x -= this.step; break;
+				}
+				this.j++;
+				action.accept(returnValue);
+				return true;
 			}
-			this.j++;
-			action.accept(returnValue);
-			return true;
-		} else {
 			this.j = 0;
 			this.n++;
 			this.i++;
-			return tryAdvance(action);
 		}
+	}
+
+	public int getX() {
+		return this.x;
+	}
+
+	public int getZ() {
+		return this.z;
 	}
 
 	@FunctionalInterface
